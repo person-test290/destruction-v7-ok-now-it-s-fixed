@@ -1,0 +1,192 @@
+<!DOCTYPE html><html>
+<head>
+<title>Simple Destruction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  body {
+    background-color: #222;
+    color: white;
+    font-family: sans-serif;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  #map-selection, #map-editor-container, #game-container, #saved-maps-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  #map-selection.visible, #map-editor-container.visible, #game-container.visible, #saved-maps-container.visible {
+    display: flex;
+  }
+  .map-button, #create-map-btn, #saved-maps-btn {
+    background-color: #444;
+    color: white;
+    border: 2px solid #555;
+    padding: 15px 30px;
+    margin: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+  }
+  .map-button:hover, #create-map-btn:hover, #saved-maps-btn:hover {
+    background-color: #666;
+  }
+  #game-board, #editor-board {
+    display: grid;
+    border: 2px solid #555;
+    margin-top: 20px;
+    position: relative;
+  }
+  .block {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #333;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease-out;
+  }
+  .block.active {
+    border: 2px solid #fff;
+  }
+  #tools {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tool-button, .editor-tool-button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .tool-button.active, .editor-tool-button.active {
+    border: 2px solid #fff;
+  }
+  #editor-controls {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  #controls, #saved-maps-controls {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .control-btn {
+    background-color: #555;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  #tiktok-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background-color: #25F4EE;
+    color: #222;
+    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+    text-decoration: none;
+  }
+  #color-picker-input {
+    height: 40px;
+    width: 60px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+  }
+  #editor-info {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  #tutorial-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    flex-direction: column;
+    z-index: 10;
+  }
+  #tutorial-box {
+    background-color: #333;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: left;
+    max-width: 80%;
+  }
+  #tutorial-box h2 {
+    margin-top: 0;
+  }
+  #tutorial-box ul {
+    list-style-type: none;
+    padding: 0;
+  }
+  #tutorial-box li {
+    margin-bottom: 10px;
+  }
+  #close-tutorial-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #555;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    float: right;
+  }
+</style>
+</head>
+<body>
+<script>
+function applyDestroyAnimation(block) {
+  const rect = block.getBoundingClientRect();
+  const blockColor = block.style.backgroundColor;const leftPiece = document.createElement('div'); leftPiece.style.position = 'absolute'; leftPiece.style.left = ${rect.left}px; leftPiece.style.top = ${rect.top}px; leftPiece.style.width = '20px'; leftPiece.style.height = '20px'; leftPiece.style.backgroundColor = blockColor; leftPiece.style.clipPath = 'polygon(0 0, 100% 0, 0 100%)'; leftPiece.style.transform = 'rotate(0deg)'; leftPiece.style.transition = 'transform 1s ease-in, opacity 1s ease-in, top 1s ease-in, left 1s ease-in'; leftPiece.style.zIndex = 10; document.body.appendChild(leftPiece);
+
+const rightPiece = document.createElement('div'); rightPiece.style.position = 'absolute'; rightPiece.style.left = ${rect.left}px; rightPiece.style.top = ${rect.top}px; rightPiece.style.width = '20px'; rightPiece.style.height = '20px'; rightPiece.style.backgroundColor = blockColor; rightPiece.style.clipPath = 'polygon(100% 0, 100% 100%, 0 100%)'; rightPiece.style.transform = 'rotate(0deg)'; rightPiece.style.transition = 'transform 1s ease-in, opacity 1s ease-in, top 1s ease-in, left 1s ease-in'; rightPiece.style.zIndex = 10; document.body.appendChild(rightPiece);
+
+block.style.backgroundColor = 'transparent';
+
+requestAnimationFrame(() => { leftPiece.style.top = ${rect.top + 200}px; leftPiece.style.left = ${rect.left - 30}px; leftPiece.style.transform = 'rotate(-90deg)'; leftPiece.style.opacity = '0';
+
+rightPiece.style.top = `${rect.top + 200}px`;
+rightPiece.style.left = `${rect.left + 30}px`;
+rightPiece.style.transform = 'rotate(90deg)';
+rightPiece.style.opacity = '0';
+
+});
+
+setTimeout(() => { leftPiece.remove(); rightPiece.remove(); }, 1000); } </script>
+
+</body>
+</html>
